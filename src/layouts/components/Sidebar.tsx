@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { LogIn, UserPlus } from "lucide-react";
+import { LogIn, Sparkles, UserPlus } from "lucide-react";
 
 import ProfileCard from "./ProfileCard";
 import { getUserProfile } from "../../api/user.api";
 import type { CurrentUser, UserProfile } from "../../api/user.api";
 import { getUserDisplayName } from "../../utils/user";
+import { loginWithDemoAccount } from "../../utils/demo-auth";
+import { showError } from "../../utils/swal";
 
 type SidebarProps = {
     currentUser: CurrentUser | null;
@@ -14,6 +16,19 @@ type SidebarProps = {
 export default function Sidebar({ currentUser }: SidebarProps) {
     const displayName = getUserDisplayName(currentUser);
     const [profile, setProfile] = useState<UserProfile | null>(null);
+    const [isDemoLoading, setIsDemoLoading] = useState(false);
+
+    const handleDemoLogin = async () => {
+        if (isDemoLoading) return;
+        try {
+            setIsDemoLoading(true);
+            await loginWithDemoAccount();
+            window.location.href = "/";
+        } catch {
+            showError("Không thể đăng nhập tài khoản Demo. Vui lòng thử lại.");
+            setIsDemoLoading(false);
+        }
+    };
 
     useEffect(() => {
         if (!currentUser) return;
@@ -63,6 +78,15 @@ export default function Sidebar({ currentUser }: SidebarProps) {
                             <UserPlus className="h-4 w-4" />
                             Tạo tài khoản mới
                         </Link>
+                        <button
+                            type="button"
+                            disabled={isDemoLoading}
+                            onClick={() => void handleDemoLogin()}
+                            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50/70 dark:bg-indigo-500/10 py-2.5 text-xs font-semibold text-[#4648d4] dark:text-indigo-300 transition hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            <Sparkles className="h-4 w-4" />
+                            {isDemoLoading ? "Đang đăng nhập..." : "Dùng thử tài khoản Demo"}
+                        </button>
                     </div>
                 </div>
             </section>

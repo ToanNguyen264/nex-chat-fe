@@ -13,6 +13,7 @@ import Button from "../component/UI/Button/Button";
 import Input from "../component/UI/Input/Input";
 import { showError } from "../utils/swal";
 import { queryClient } from "../lib/query-client";
+import { loginWithDemoAccount } from "../utils/demo-auth";
 
 export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
@@ -20,6 +21,20 @@ export default function LoginPage() {
     const { resolvedTheme, setTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+    const [isDemoLoading, setIsDemoLoading] = useState(false);
+
+    const handleDemoLogin = async () => {
+        if (isDemoLoading) return;
+        try {
+            setIsDemoLoading(true);
+            await loginWithDemoAccount();
+            navigation("/");
+        } catch {
+            showError("Không thể đăng nhập tài khoản Demo. Vui lòng thử lại.");
+        } finally {
+            setIsDemoLoading(false);
+        }
+    };
 
     const handleGoogleLogin = useGoogleLogin({
         onSuccess: async (tokenResponse) => {
@@ -177,7 +192,7 @@ export default function LoginPage() {
                             </p>
                         </div>
 
-                        <div className="mt-6">
+                        <div className="mt-6 flex flex-col gap-2.5">
                             <Button
                                 type="button"
                                 loading={isGoogleLoading}
@@ -192,6 +207,16 @@ export default function LoginPage() {
                             >
                                 <img src="/google_logo.svg" alt="" className="h-5 w-5 object-contain" />
                                 Đăng nhập với Google
+                            </Button>
+
+                            <Button
+                                type="button"
+                                loading={isDemoLoading}
+                                onClick={() => void handleDemoLogin()}
+                                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50/80 dark:bg-indigo-500/10 px-4 py-3 text-sm font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs transition hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <Sparkles className="h-4 w-4" />
+                                Dùng thử nhanh (Tài khoản Demo)
                             </Button>
                         </div>
 
