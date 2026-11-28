@@ -218,7 +218,6 @@ export default function LoginPage() {
                                     <Button
                                         type="button"
                                         loading={loadingDemo === 1}
-                                        disabled={loadingDemo !== null}
                                         onClick={() => handleDemoLogin(1, DEMO_ACCOUNT_1.email, DEMO_ACCOUNT_1.password)}
                                         className="flex w-full cursor-pointer items-center justify-center rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-white dark:bg-[#1e293b] px-3 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs transition hover:bg-indigo-100/70 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
@@ -227,7 +226,6 @@ export default function LoginPage() {
                                     <Button
                                         type="button"
                                         loading={loadingDemo === 2}
-                                        disabled={loadingDemo !== null}
                                         onClick={() => handleDemoLogin(2, DEMO_ACCOUNT_2.email, DEMO_ACCOUNT_2.password)}
                                         className="flex w-full cursor-pointer items-center justify-center rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-white dark:bg-[#1e293b] px-3 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs transition hover:bg-indigo-100/70 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
