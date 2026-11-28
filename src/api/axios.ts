@@ -28,8 +28,8 @@ api.interceptors.response.use(
             localStorage.removeItem("accessToken");
             queryClient.clear();
 
-            if (window.location.pathname !== "/") {
-                window.location.replace("/");
+            if (window.location.pathname !== "/login") {
+                window.location.replace("/login");
             }
         }
 

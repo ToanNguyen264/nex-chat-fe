@@ -81,7 +81,7 @@ export default function RegisterPage() {
                     phoneNumber: values.phoneNumber,
                 });
                 showSuccess(response.data.message || "Đăng ký thành công");
-                nativegate("/");
+                nativegate("/login");
             } catch (error) {
                 if (axios.isAxiosError(error)) {
                     const message = error.response?.data?.message || "Đăng ký thất bại";
@@ -113,7 +113,7 @@ export default function RegisterPage() {
             <header className="relative z-20 w-full px-4 pt-5 sm:px-6 lg:px-8">
                 <div className="mx-auto flex max-w-6xl items-center justify-between">
                     <Link
-                        to="/"
+                        to="/login"
                         className="group inline-flex items-center gap-2 rounded-xl border border-slate-200/80 dark:border-[#263147] bg-white/80 dark:bg-[#151c2c]/80 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm backdrop-blur transition hover:bg-white dark:hover:bg-[#1e293b] hover:text-indigo-600 dark:hover:text-indigo-400 hover:scale-105"
                     >
                         <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
@@ -407,7 +407,7 @@ export default function RegisterPage() {
                             <div className="h-px flex-1 bg-slate-200 dark:bg-[#263147]" />
                             <span>
                                 Đã có tài khoản?{" "}
-                                <Link to="/" className="font-semibold text-indigo-600 hover:text-indigo-700">
+                                <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-700">
                                     Đăng nhập
                                 </Link>
                             </span>

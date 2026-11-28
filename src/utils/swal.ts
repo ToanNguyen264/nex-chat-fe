@@ -77,7 +77,7 @@ export const promptLogin = async (
     });
 
     if (result.isConfirmed) {
-        window.location.href = "/";
+        window.location.href = "/login";
     }
 
     return result.isConfirmed;

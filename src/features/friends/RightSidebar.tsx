@@ -19,7 +19,7 @@ export default function RightSidebar({ currentUser }: RightSidebarProps) {
                     Đăng nhập để xem danh sách bạn bè đang online, trò chuyện và gọi video thời gian thực.
                 </p>
                 <Link
-                    to="/"
+                    to="/login"
                     className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#4648d4] dark:bg-[#5d5fee] py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
                 >
                     <MessageSquare className="h-3.5 w-3.5" />

@@ -27,7 +27,7 @@ import { useChatStore } from "../../features/chat/chat.store";
 import { useFeedRealtimeStore } from "../../features/feed/feed-realtime.store";
 
 const navItems = [
-    { label: "Bảng tin", to: "/home", icon: Home },
+    { label: "Bảng tin", to: "/", icon: Home },
     { label: "Bạn bè", to: "/friends", icon: Users },
 ];
 
@@ -151,7 +151,7 @@ export default function Header({ currentUser }: HeaderProps) {
             usePresenceStore.getState().resetPresence();
             setIsNotificationOpen(false);
             setIsAccountMenuOpen(false);
-            navigate("/", { replace: true });
+            navigate("/login", { replace: true });
         }
     };
 
@@ -160,7 +160,7 @@ export default function Header({ currentUser }: HeaderProps) {
             <div className="mx-auto grid h-full w-full max-w-[1280px] grid-cols-[auto_1fr_auto] xl:grid-cols-[286px_minmax(0,596px)_286px] items-center px-4 sm:px-6 lg:px-8 gap-4 xl:gap-6">
                 {/* CỘT TRÁI: KHỚP VỚI CỘT SIDEBAR TRÁI (286px) */}
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <Link to="/home" className="flex shrink-0 items-center gap-2" aria-label="Nex Chat Trang chủ">
+                    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Nex Chat Trang chủ">
                         <img src="/logo.svg" alt="Nex Chat" className="h-10 w-10 rounded-full" />
                         <span className="hidden sm:inline text-xl font-bold tracking-tight text-[#4648d4] dark:text-[#5d5fee]">
                             Nex Chat
@@ -183,8 +183,8 @@ export default function Header({ currentUser }: HeaderProps) {
                 <nav className="flex items-center justify-center h-full w-full px-2">
                     {navItems.map((item) => {
                         const isActive =
-                            item.to === "/home"
-                                ? location.pathname === "/home" || location.pathname === "/"
+                            item.to === "/"
+                                ? location.pathname === "/" || location.pathname === "/home"
                                 : location.pathname.startsWith("/friends");
                         const Icon = item.icon;
 
@@ -373,7 +373,7 @@ export default function Header({ currentUser }: HeaderProps) {
                     ) : (
                         <div className="flex items-center gap-2">
                             <Link
-                                to="/"
+                                to="/login"
                                 className="rounded-xl bg-[#4648d4] dark:bg-[#5d5fee] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
                             >
                                 Đăng nhập

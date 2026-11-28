@@ -182,7 +182,7 @@ export default function NotificationPopover({
             return;
         }
 
-        navigate("/home");
+        navigate("/");
     };
 
     const handleMarkAllAsRead = async () => {

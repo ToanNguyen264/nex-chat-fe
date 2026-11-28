@@ -32,7 +32,7 @@ export default function LoginPage() {
                 const accessToken = response.data.accessToken;
                 queryClient.clear();
                 localStorage.setItem("accessToken", accessToken);
-                navigation("/home");
+                navigation("/");
             } catch (err: any) {
                 const message = err.response?.data?.message || "Đăng nhập Google thất bại";
                 showError(message);
@@ -72,7 +72,7 @@ export default function LoginPage() {
                 queryClient.clear();
                 localStorage.setItem("accessToken", accessToken);
 
-                navigation("/home");
+                navigation("/");
             } catch {
                 showError("Email hoặc mật khẩu không đúng");
             }

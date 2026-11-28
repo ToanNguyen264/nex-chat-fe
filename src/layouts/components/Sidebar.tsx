@@ -50,7 +50,7 @@ export default function Sidebar({ currentUser }: SidebarProps) {
 
                     <div className="mt-4 flex w-full flex-col gap-2">
                         <Link
-                            to="/"
+                            to="/login"
                             className="flex items-center justify-center gap-2 rounded-xl bg-[#4648d4] dark:bg-[#5d5fee] py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
                         >
                             <LogIn className="h-4 w-4" />

@@ -96,7 +96,7 @@ export default function ProfilePage() {
                 const profileUserId = routeUserId ?? loggedInUser?.id;
 
                 if (!profileUserId) {
-                    window.location.replace("/");
+                    window.location.replace("/login");
                     return;
                 }
 
