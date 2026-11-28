@@ -13,7 +13,7 @@ import Button from "../component/UI/Button/Button";
 import Input from "../component/UI/Input/Input";
 import { showError } from "../utils/swal";
 import { queryClient } from "../lib/query-client";
-import { loginWithDemoAccount } from "../utils/demo-auth";
+import { DEMO_ACCOUNT_1, DEMO_ACCOUNT_2, loginDemo } from "../utils/demo-auth";
 
 export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
@@ -21,18 +21,18 @@ export default function LoginPage() {
     const { resolvedTheme, setTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-    const [isDemoLoading, setIsDemoLoading] = useState(false);
+    const [loadingDemo, setLoadingDemo] = useState<number | null>(null);
 
-    const handleDemoLogin = async () => {
-        if (isDemoLoading) return;
+    const handleDemoLogin = async (demoNumber: number, email: string, password: string) => {
+        if (loadingDemo !== null) return;
         try {
-            setIsDemoLoading(true);
-            await loginWithDemoAccount();
+            setLoadingDemo(demoNumber);
+            await loginDemo(email, password);
             navigation("/");
         } catch {
             showError("Không thể đăng nhập tài khoản Demo. Vui lòng thử lại.");
         } finally {
-            setIsDemoLoading(false);
+            setLoadingDemo(null);
         }
     };
 
@@ -209,15 +209,32 @@ export default function LoginPage() {
                                 Đăng nhập với Google
                             </Button>
 
-                            <Button
-                                type="button"
-                                loading={isDemoLoading}
-                                onClick={() => void handleDemoLogin()}
-                                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50/80 dark:bg-indigo-500/10 px-4 py-3 text-sm font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs transition hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <Sparkles className="h-4 w-4" />
-                                Dùng thử nhanh (Tài khoản Demo)
-                            </Button>
+                            <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-500/10 p-3.5">
+                                <p className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                                    <Sparkles className="h-4 w-4 shrink-0" />
+                                    Trải nghiệm nhanh với tài khoản Demo (không cần đăng ký)
+                                </p>
+                                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                                    <Button
+                                        type="button"
+                                        loading={loadingDemo === 1}
+                                        disabled={loadingDemo !== null}
+                                        onClick={() => handleDemoLogin(1, DEMO_ACCOUNT_1.email, DEMO_ACCOUNT_1.password)}
+                                        className="flex w-full cursor-pointer items-center justify-center rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-white dark:bg-[#1e293b] px-3 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs transition hover:bg-indigo-100/70 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        Tài khoản Demo 1
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        loading={loadingDemo === 2}
+                                        disabled={loadingDemo !== null}
+                                        onClick={() => handleDemoLogin(2, DEMO_ACCOUNT_2.email, DEMO_ACCOUNT_2.password)}
+                                        className="flex w-full cursor-pointer items-center justify-center rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-white dark:bg-[#1e293b] px-3 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs transition hover:bg-indigo-100/70 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        Tài khoản Demo 2
+                                    </Button>
+                                </div>
+                            </div>
                         </div>
 
                         <div className="my-6 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">

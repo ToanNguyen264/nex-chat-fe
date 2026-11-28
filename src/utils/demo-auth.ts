@@ -1,20 +1,20 @@
 import api from "../api/axios";
 import { queryClient } from "../lib/query-client";
 
-export const DEMO_ACCOUNT = {
-    email: import.meta.env.VITE_DEMO_EMAIL,
-    password: import.meta.env.VITE_DEMO_PASSWORD,
+export const DEMO_ACCOUNT_1 = {
+    email: "admin@example.com",
+    password: "Admin@123",
 };
 
-export async function loginWithDemoAccount(): Promise<string> {
-    const response = await api.post("/auth/login", {
-        email: DEMO_ACCOUNT.email,
-        password: DEMO_ACCOUNT.password,
-    });
+export const DEMO_ACCOUNT_2 = {
+    email: "admin1@example.com",
+    password: "Admin@123",
+};
 
-    const accessToken: string = response.data.accessToken;
+export async function loginDemo(email: string, password: string) {
+    const response = await api.post("/auth/login", { email, password });
+    const accessToken = response.data.accessToken;
+
     queryClient.clear();
     localStorage.setItem("accessToken", accessToken);
-
-    return accessToken;
 }

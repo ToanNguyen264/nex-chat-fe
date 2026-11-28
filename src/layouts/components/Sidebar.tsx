@@ -6,7 +6,7 @@ import ProfileCard from "./ProfileCard";
 import { getUserProfile } from "../../api/user.api";
 import type { CurrentUser, UserProfile } from "../../api/user.api";
 import { getUserDisplayName } from "../../utils/user";
-import { loginWithDemoAccount } from "../../utils/demo-auth";
+import { DEMO_ACCOUNT_1, DEMO_ACCOUNT_2, loginDemo } from "../../utils/demo-auth";
 import { showError } from "../../utils/swal";
 
 type SidebarProps = {
@@ -16,17 +16,17 @@ type SidebarProps = {
 export default function Sidebar({ currentUser }: SidebarProps) {
     const displayName = getUserDisplayName(currentUser);
     const [profile, setProfile] = useState<UserProfile | null>(null);
-    const [isDemoLoading, setIsDemoLoading] = useState(false);
+    const [loadingDemo, setLoadingDemo] = useState<number | null>(null);
 
-    const handleDemoLogin = async () => {
-        if (isDemoLoading) return;
+    const handleDemoLogin = async (demoNumber: number, email: string, password: string) => {
+        if (loadingDemo !== null) return;
         try {
-            setIsDemoLoading(true);
-            await loginWithDemoAccount();
+            setLoadingDemo(demoNumber);
+            await loginDemo(email, password);
             window.location.href = "/";
         } catch {
             showError("Không thể đăng nhập tài khoản Demo. Vui lòng thử lại.");
-            setIsDemoLoading(false);
+            setLoadingDemo(null);
         }
     };
 
@@ -78,15 +78,33 @@ export default function Sidebar({ currentUser }: SidebarProps) {
                             <UserPlus className="h-4 w-4" />
                             Tạo tài khoản mới
                         </Link>
-                        <button
-                            type="button"
-                            disabled={isDemoLoading}
-                            onClick={() => void handleDemoLogin()}
-                            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50/70 dark:bg-indigo-500/10 py-2.5 text-xs font-semibold text-[#4648d4] dark:text-indigo-300 transition hover:bg-indigo-100/80 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                            <Sparkles className="h-4 w-4" />
-                            {isDemoLoading ? "Đang đăng nhập..." : "Dùng thử tài khoản Demo"}
-                        </button>
+                        <div className="mt-2 rounded-xl border border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-500/10 p-3 text-left">
+                            <p className="flex items-center gap-1.5 text-xs font-semibold text-[#4648d4] dark:text-indigo-300">
+                                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                                Tài khoản dùng thử (không cần đăng ký)
+                            </p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-[#65676b] dark:text-slate-400">
+                                Bấm vào để trải nghiệm ngay. Mở thêm tab ẩn danh đăng nhập tài khoản còn lại để test chat &amp; gọi video.
+                            </p>
+                            <div className="mt-2.5 flex flex-col gap-1.5">
+                                <button
+                                    type="button"
+                                    disabled={loadingDemo !== null}
+                                    onClick={() => handleDemoLogin(1, DEMO_ACCOUNT_1.email, DEMO_ACCOUNT_1.password)}
+                                    className="w-full cursor-pointer rounded-lg bg-white dark:bg-[#1e293b] border border-indigo-200 dark:border-indigo-500/40 py-2 text-xs font-semibold text-[#4648d4] dark:text-indigo-300 transition hover:bg-indigo-100/70 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {loadingDemo === 1 ? "Đang đăng nhập..." : "Dùng thử: Tài khoản Demo 1"}
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={loadingDemo !== null}
+                                    onClick={() => handleDemoLogin(2, DEMO_ACCOUNT_2.email, DEMO_ACCOUNT_2.password)}
+                                    className="w-full cursor-pointer rounded-lg bg-white dark:bg-[#1e293b] border border-indigo-200 dark:border-indigo-500/40 py-2 text-xs font-semibold text-[#4648d4] dark:text-indigo-300 transition hover:bg-indigo-100/70 dark:hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {loadingDemo === 2 ? "Đang đăng nhập..." : "Dùng thử: Tài khoản Demo 2"}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
