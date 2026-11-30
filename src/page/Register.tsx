@@ -1,5 +1,5 @@
-import { ArrowLeft, ArrowRight, Camera, MessageCircleMore, Moon, ShieldCheck, Sparkles, Sun, Users } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowRight, Camera, MailCheck, MessageCircleMore, Moon, ShieldCheck, Sparkles, Sun, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import { Link, useNavigate } from "react-router";
 import { useTheme } from "next-themes";
@@ -16,10 +16,21 @@ import Input from "../component/UI/Input/Input";
 export default function RegisterPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [step, setStep] = useState<"form" | "otp">("form");
+    const [otp, setOtp] = useState("");
+    const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+    const [isResendingOtp, setIsResendingOtp] = useState(false);
+    const [cooldown, setCooldown] = useState(0);
     const { resolvedTheme, setTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
 
     const nativegate = useNavigate();
+
+    useEffect(() => {
+        if (cooldown <= 0) return;
+        const timer = setTimeout(() => setCooldown((prev) => prev - 1), 1000);
+        return () => clearTimeout(timer);
+    }, [cooldown]);
 
     const formik = useFormik({
         initialValues: {
@@ -70,7 +81,6 @@ export default function RegisterPage() {
                 .oneOf([true], "Bạn cần đồng ý với điều khoản để đăng ký"),
         }),
         onSubmit: async (values) => {
-            // Bước tiếp theo sẽ kết nối API đăng ký.
             try {
                 const response = await api.post("/auth/register", {
                     email: values.email,
@@ -80,8 +90,10 @@ export default function RegisterPage() {
                     userName: values.userName,
                     phoneNumber: values.phoneNumber,
                 });
-                showSuccess(response.data.message || "Đăng ký thành công");
-                nativegate("/login");
+                showSuccess(response.data.message || "Mã OTP đã được gửi tới email của bạn");
+                setOtp("");
+                setCooldown(response.data.data?.cooldownSeconds ?? 60);
+                setStep("otp");
             } catch (error) {
                 if (axios.isAxiosError(error)) {
                     const message = error.response?.data?.message || "Đăng ký thất bại";
@@ -92,6 +104,59 @@ export default function RegisterPage() {
             }
         },
     });
+
+    const handleVerifyOtp = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (otp.trim().length !== 6) {
+            showError("Vui lòng nhập đủ 6 chữ số mã OTP");
+            return;
+        }
+
+        try {
+            setIsVerifyingOtp(true);
+            const response = await api.post("/auth/verify-register-otp", {
+                email: formik.values.email,
+                otp: otp.trim(),
+            });
+            showSuccess(response.data.message || "Đăng ký tài khoản thành công");
+            nativegate("/login");
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                showError(error.response?.data?.message || "Mã OTP không hợp lệ");
+            } else {
+                showError("Đã xảy ra lỗi không xác định");
+            }
+        } finally {
+            setIsVerifyingOtp(false);
+        }
+    };
+
+    const handleResendOtp = async () => {
+        if (cooldown > 0 || isResendingOtp) return;
+        try {
+            setIsResendingOtp(true);
+            const response = await api.post("/auth/register", {
+                email: formik.values.email,
+                password: formik.values.password,
+                firstName: formik.values.firstName,
+                lastName: formik.values.lastName,
+                userName: formik.values.userName,
+                phoneNumber: formik.values.phoneNumber,
+            });
+            showSuccess(response.data.message || "Đã gửi lại mã OTP");
+            setCooldown(response.data.data?.cooldownSeconds ?? 60);
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                const retryAfter = error.response?.data?.retryAfterSeconds;
+                if (retryAfter) setCooldown(retryAfter);
+                showError(error.response?.data?.message || "Không thể gửi lại mã OTP");
+            } else {
+                showError("Đã xảy ra lỗi không xác định");
+            }
+        } finally {
+            setIsResendingOtp(false);
+        }
+    };
 
     const passwordChecks = [
         formik.values.password.length >= 8,
@@ -202,15 +267,74 @@ export default function RegisterPage() {
                         </div>
 
                         <div>
-                            <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Bắt đầu hành trình của bạn</span>
+                            <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+                                {step === "otp" ? "Xác thực email" : "Bắt đầu hành trình của bạn"}
+                            </span>
                             <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-                                Tạo tài khoản Nex mới
+                                {step === "otp" ? "Nhập mã xác thực OTP" : "Tạo tài khoản Nex mới"}
                             </h1>
                             <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                                Chỉ mất vài phút để tham gia cộng đồng và bắt đầu kết nối.
+                                {step === "otp"
+                                    ? `Chúng tôi đã gửi mã 6 chữ số tới ${formik.values.email}. Mã có hiệu lực trong 5 phút.`
+                                    : "Chỉ mất vài phút để tham gia cộng đồng và bắt đầu kết nối."}
                             </p>
                         </div>
 
+                        {step === "otp" ? (
+                            <form onSubmit={handleVerifyOtp} className="mt-8 space-y-5">
+                                <div className="rounded-2xl border border-indigo-100 dark:border-[#263147] bg-indigo-50/50 dark:bg-[#1e293b]/50 p-5">
+                                    <label
+                                        htmlFor="register-otp"
+                                        className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200"
+                                    >
+                                        <MailCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                                        Mã OTP (6 chữ số)
+                                    </label>
+                                    <input
+                                        id="register-otp"
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={6}
+                                        autoFocus
+                                        value={otp}
+                                        onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                                        placeholder="000000"
+                                        className="mt-3 w-full rounded-xl border border-slate-200 dark:border-[#334155] bg-white dark:bg-[#0f172a] px-4 py-3.5 text-center text-2xl font-bold tracking-[0.5em] text-slate-900 dark:text-white outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                                    />
+                                </div>
+
+                                <Button
+                                    type="submit"
+                                    loading={isVerifyingOtp}
+                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3.5 font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700"
+                                >
+                                    Xác nhận &amp; Hoàn tất đăng ký
+                                    <ArrowRight className="h-4 w-4" />
+                                </Button>
+
+                                <div className="flex items-center justify-between text-sm">
+                                    <button
+                                        type="button"
+                                        onClick={() => setStep("form")}
+                                        className="cursor-pointer font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                                    >
+                                        ← Quay lại sửa thông tin
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={cooldown > 0 || isResendingOtp}
+                                        onClick={() => void handleResendOtp()}
+                                        className="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {isResendingOtp
+                                            ? "Đang gửi lại..."
+                                            : cooldown > 0
+                                              ? `Gửi lại mã (${cooldown}s)`
+                                              : "Gửi lại mã OTP"}
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
                         <form onSubmit={formik.handleSubmit} noValidate className="mt-8">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
@@ -398,10 +522,11 @@ export default function RegisterPage() {
                                 loading={formik.isSubmitting}
                                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3.5 font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700"
                             >
-                                Hoàn tất đăng ký
+                                Gửi mã xác thực OTP
                                 <ArrowRight className="h-4 w-4" />
                             </Button>
                         </form>
+                        )}
 
                         <div className="mt-6 flex items-center gap-4 text-sm text-slate-500">
                             <div className="h-px flex-1 bg-slate-200 dark:bg-[#263147]" />
